@@ -18,6 +18,8 @@ If you build the binary from scratch, you will need to install the `systemd` ser
 
 
 ## Configuration
+The configuration file path must be `/etc/automemos/schedule.yml`
+
 Example with explanation:
 ```yml
 url: "https://memos.server.com" # your memos server url

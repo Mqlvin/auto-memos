@@ -1,4 +1,4 @@
-A Linux-service allowing you to schedule recurring Memo notes, for example weekly to-do lists.
+A Linux-service allowing you to schedule recurring [Memo notes](https://github.com/usememos/memos), for example weekly to-do lists.
 
 This project is in an early, but functional, state.
 

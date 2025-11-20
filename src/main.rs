@@ -55,7 +55,6 @@ async fn main() {
                     let mut map = HashMap::new();
                     let time = format_day();
                     map.insert("date", time.as_str());
-                    map.insert("test", "hello");
 
                     let filled_text = Template::new(&job_data.text).fill_with_hashmap(&map);
                     match add_memo(&client, &app_globals.url, &app_globals.token, &filled_text, &job_data.visibility).await {

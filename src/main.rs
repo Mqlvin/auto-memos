@@ -12,6 +12,7 @@ use crate::helper::{add_memo, format_day};
 #[tokio::main]
 async fn main() {
 
+    // first parse and load the config
     let yaml_string = fs::read_to_string("./schedule.yml").unwrap_or_else(|err| {
         eprintln!("Error loading config file: {}", err);
         exit(1);
@@ -23,16 +24,25 @@ async fn main() {
     });
 
 
-    let scheduler = JobScheduler::new().await.unwrap();
+    let scheduler = match JobScheduler::new().await {
+        Ok(val) => val,
+        Err(err) => {
+            eprintln!("Error initialising job scheduler: {}", err);
+            exit(1);
+        }
+    };
 
+    // some globals that we clone and pass down
     let app_globals = Arc::new(AppGlobals { url: config.url, token: config.token });
     let client = Arc::new(reqwest::Client::new());
 
+    // For each job, we register it in the program
     for job in config.jobs {
         let app_globals = Arc::clone(&app_globals);
         let job_data = Arc::new(job.clone());
         let client = Arc::clone(&client);
 
+        // this is each actual job
         let job = match Job::new_async(helper::normalize_cron(&job.schedule), {
             move |_uuid, _locked| {
                 let app_globals = Arc::clone(&app_globals);
@@ -58,9 +68,20 @@ async fn main() {
             }
         };
 
-        scheduler.add(job).await.unwrap();
+        if let Err(err) = scheduler.add(job).await {
+            eprintln!("Error adding job: {}", err);
+            exit(1);
+        }
     }
-    scheduler.start().await.unwrap();
 
+
+    // start all the jobs we've just registered
+    if let Err(err) = scheduler.start().await {
+        eprintln!("Error starting scheduler: {}", err);
+        exit(1);
+    }
+
+
+    // keep program alive
     future::pending::<()> ().await;
 }

@@ -20,7 +20,7 @@ pub fn normalize_cron(cron_expr: &str) -> String {
 
 
 /// 
-/// 
+/// Adds a memo via the Memo's API.
 ///
 pub async fn add_memo(client: &reqwest::Client, base_url: &str, token: &str, text: &str, visibility: &MemoVisibility) -> Result<(), reqwest::Error> {
     let mut headers = reqwest::header::HeaderMap::new();
@@ -41,6 +41,9 @@ pub async fn add_memo(client: &reqwest::Client, base_url: &str, token: &str, tex
     };
 }
 
+///
+/// Formats a number, such as 3, to "3rd"
+///
 fn ordinal(n: u32) -> String {
     let suffix = match n % 100 {
         11 | 12 | 13 => "th",
@@ -54,6 +57,9 @@ fn ordinal(n: u32) -> String {
     format!("{}{}", n, suffix)
 }
 
+///
+/// Formats the current time now in the format "Sat 1st".
+///
 pub fn format_day() -> String {
     let today = Local::now();
     let weekday = match today.weekday() {

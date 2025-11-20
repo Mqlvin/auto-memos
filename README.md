@@ -9,7 +9,7 @@ I have prebuilt a Debian package, easily deployable on any Debian based containe
 Simply download the `.deb` package, and run:
 > `dpkg -i ./auto-memos.deb`
 
-This will install the package, and systemd service. To finish, type `systemctl enable --now auto-memos.service` to start the service.
+This will install the package, and systemd service. To finish, type `systemctl enable --now auto-memos` to start the service.
 
 ### Building from Source
 You can build the binary from scratch using Cargo and install this on your server, or build your own Debian package using `cargo-deb`.
@@ -40,9 +40,9 @@ jobs:
     visibility: "PRIVATE"
 ```
 
-The program will not run without a valid configuration file.
+Use `systemctl restart auto-memos` to reload the config file. To ensure the config file is valid, ensure `systemctl status auto-memos` shows: `active (running)`.
 
-Use `systemctl status auto-memos.service` to check the status of the program. Any valid configuration file will leave it: `active (running)`.
+The program will not run without a valid configuration file.
 
 
 ## Licensing

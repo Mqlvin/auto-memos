@@ -1,0 +1,9 @@
+[Unit]
+Description=AutoMemos
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/auto-memos
+
+[Install]
+WantedBy=multi-user.target

@@ -13,8 +13,9 @@ use crate::helper::{add_memo, format_day};
 async fn main() {
 
     // first parse and load the config
-    let yaml_string = fs::read_to_string("./schedule.yml").unwrap_or_else(|err| {
+    let yaml_string = fs::read_to_string("/etc/automemos/schedule.yml").unwrap_or_else(|err| {
         eprintln!("Error loading config file: {}", err);
+        eprintln!("Ensure a config file exists at '/etc/automemos/schedule.yml'");
         exit(1);
     });
 
@@ -33,7 +34,7 @@ async fn main() {
     };
 
     // some globals that we clone and pass down
-    let app_globals = Arc::new(AppGlobals { url: config.url, token: config.token });
+    let app_globals = Arc::new(AppGlobals { url: config.url, token: config.token, log_level: config.log_level });
     let client = Arc::new(reqwest::Client::new());
 
     // For each job, we register it in the program
@@ -57,7 +58,16 @@ async fn main() {
                     map.insert("test", "hello");
 
                     let filled_text = Template::new(&job_data.text).fill_with_hashmap(&map);
-                    add_memo(&client, &app_globals.url, &app_globals.token, &filled_text, &job_data.visibility).await.unwrap_or_else(|err| eprintln!("{}", err));
+                    match add_memo(&client, &app_globals.url, &app_globals.token, &filled_text, &job_data.visibility).await {
+                        Ok(_) => {
+                            if app_globals.log_level == LogLevel::INFO {
+                                println!("Added memo on schedule: {}, with text: {}", &job_data.schedule, &job_data.text.chars().take(15).collect::<String>());
+                            }
+                        },
+                        Err(err) => {
+                            eprintln!("Failed to add memo on schedule: {}, with text: {} due to err: {}", &job_data.schedule, &job_data.text.chars().take(15).collect::<String>(), err);
+                        }
+                    }
                 })
             }
         }) {
@@ -82,6 +92,7 @@ async fn main() {
     }
 
 
+    println!("AutoMemos started");
     // keep program alive
     future::pending::<()> ().await;
 }

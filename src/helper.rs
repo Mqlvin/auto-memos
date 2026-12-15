@@ -32,7 +32,7 @@ pub async fn add_memo(client: &reqwest::Client, base_url: &str, token: &str, tex
     json_body.insert("content", text);
     json_body.insert("visibility", visibility_string.as_str());
 
-    return match client.post(format!("{}/api/v1/memos", base_url)).headers(headers).json(&json_body).send().await {
+    return match client.post(format!("{}/api/memos", base_url)).headers(headers).json(&json_body).send().await {
         Ok(_res) => {
             Ok(())
         },
